@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TamilWork - உன் Profile Add பண்ணு</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; }
+
+    .header {
+      background: #4F46E5; padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { color: white; font-size: 24px; font-weight: bold; }
+    .logo span { color: #A5F3FC; }
+    .back-btn {
+      background: white; color: #4F46E5; border: none;
+      padding: 8px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: bold; cursor: pointer;
+    }
+
+    .main { max-width: 600px; margin: 32px auto; padding: 0 16px; }
+
+    .page-title {
+      font-size: 26px; font-weight: bold;
+      color: #1F2937; margin-bottom: 6px;
+    }
+    .page-sub { font-size: 14px; color: #6B7280; margin-bottom: 28px; }
+
+    .card {
+      background: white; border-radius: 16px;
+      padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .card h3 {
+      font-size: 16px; font-weight: bold;
+      color: #1F2937; margin-bottom: 18px;
+      padding-bottom: 8px; border-bottom: 2px solid #EEF2FF;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block; font-size: 13px;
+      font-weight: bold; color: #374151; margin-bottom: 6px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 12px 16px;
+      border: 2px solid #E5E7EB; border-radius: 10px;
+      font-size: 15px; outline: none;
+      transition: border-color 0.2s;
+      font-family: Arial, sans-serif;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #4F46E5;
+    }
+    .form-textarea { resize: vertical; min-height: 100px; }
+
+    .category-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .cat-btn {
+      padding: 8px 16px; border: 2px solid #E5E7EB;
+      border-radius: 20px; background: white;
+      font-size: 13px; cursor: pointer; transition: all 0.2s;
+    }
+    .cat-btn.selected {
+      border-color: #4F46E5; background: #EEF2FF;
+      color: #4F46E5; font-weight: bold;
+    }
+
+    .price-row {
+      display: flex; gap: 10px; align-items: center;
+    }
+    .price-row input { flex: 1; }
+    .price-unit {
+      font-size: 14px; color: #6B7280;
+      white-space: nowrap;
+    }
+
+    .submit-btn {
+      width: 100%; padding: 16px;
+      background: #4F46E5; color: white;
+      border: none; border-radius: 12px;
+      font-size: 18px; font-weight: bold;
+      cursor: pointer; margin-top: 8px;
+    }
+    .submit-btn:hover { background: #3730A3; }
+
+    .success-box {
+      display: none; text-align: center;
+      background: white; border-radius: 16px;
+      padding: 48px 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .success-icon { font-size: 64px; margin-bottom: 16px; }
+    .success-title { font-size: 22px; font-weight: bold; color: #1F2937; margin-bottom: 8px; }
+    .success-sub { font-size: 14px; color: #6B7280; margin-bottom: 24px; }
+    .go-btn {
+      background: #4F46E5; color: white; border: none;
+      padding: 12px 32px; border-radius: 10px;
+      font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Tamil<span>Work</span></div>
+    <button class="back-btn" onclick="window.location.href='index.html'">← Home</button>
+  </div>
+
+  <div class="main">
+    <div class="page-title">உன் Profile உருவாக்கு 🚀</div>
+    <div class="page-sub">உன் details போட்டா clients உன்னை find பண்ணுவாங்க</div>
+
+    <div id="formSection">
+
+      <div class="card">
+        <h3>👤 Basic Details</h3>
+        <div class="form-group">
+          <label class="form-label">உன் பேரு</label>
+          <input class="form-input" type="text" id="fname" placeholder="eg: Karthik Raja">
+        </div>
+        <div class="form-group">
+          <label class="form-label">📱 Phone Number</label>
+          <input class="form-input" type="tel" id="fphone" placeholder="10 digit number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">📍 உன் City</label>
+          <select class="form-select" id="fcity">
+            <option value="">City தேர்ந்தெடு</option>
+            <option>Trichy</option>
+            <option>Madurai</option>
+            <option>Salem</option>
+            <option>Coimbatore</option>
+            <option>Chennai</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💼 உன் Service</h3>
+        <div class="form-group">
+          <label class="form-label">Category தேர்ந்தெடு</label>
+          <div class="category-grid" id="catGrid">
+            <div class="cat-btn" onclick="selectCat(this)">📸 Photography</div>
+            <div class="cat-btn" onclick="selectCat(this)">🎨 Design</div>
+            <div class="cat-btn" onclick="selectCat(this)">📚 Tutor</div>
+            <div class="cat-btn" onclick="selectCat(this)">💻 Coding</div>
+            <div class="cat-btn" onclick="selectCat(this)">🔧 Plumber</div>
+            <div class="cat-btn" onclick="selectCat(this)">🎵 Music</div>
+            <div class="cat-btn" onclick="selectCat(this)">🚗 Driver</div>
+            <div class="cat-btn" onclick="selectCat(this)">✂️ Tailoring</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">உன்னைப் பத்தி சொல்லு</label>
+          <textarea class="form-textarea" id="fbio" placeholder="உன் experience, specialization பத்தி சொல்லு..."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💰 உன் Price</h3>
+        <div class="form-group">
+          <label class="form-label">Rate</label>
+          <div class="price-row">
+            <span style="font-size:18px;font-weight:bold;color:#059669;">₹</span>
+            <input class="form-input" type="number" id="fprice" placeholder="eg: 500">
+            <select class="form-select" id="fpriceunit" style="width:auto;">
+              <option>/ hour</option>
+              <option>/ day</option>
+              <option>/ project</option>
+              <option>/ visit</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="submitProfile()">
+        Profile Submit பண்ணு ✅
+      </button>
+
+    </div>
+
+    <div class="success-box" id="successBox">
+      <div class="success-icon">🎉</div>
+      <div class="success-title" id="successName">உன் Profile Ready!</div>
+      <div class="success-sub">Clients இப்போ உன்னை find பண்ண முடியும். TamilWork-ல welcome!</div>
+      <button class="go-btn" onclick="window.location.href='index.html'">Homepage பாரு →</button>
+    </div>
+
+  </div>
+
+  <div style="background:#1F2937;color:#9CA3AF;text-align:center;padding:24px;font-size:14px;margin-top:32px;">
+    © 2026 TamilWork — உன் ஊரின் Freelancer Platform 🌟
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://mxohkjmgeknuemmpfdmt.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14b2hram1nZWtudWVtbXBmZG10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3MTY5MTQsImV4cCI6MjA5MzI5MjkxNH0.aZHu1IReWb4PHBohlj87YsNp8YONt2GLLypQKTNtxqI';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var selectedCategory = '';
+
+  // Page load ஆனா user check பண்ணு
+  window.onload = function() {
+    var user = JSON.parse(localStorage.getItem('tamilwork_user') || '{}');
+    if (user && user.name) {
+      document.getElementById('fname').value = user.name;
+      document.getElementById('fphone').value = user.phone;
+    }
+  }
+
+  function selectCat(el) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCategory = el.textContent.trim();
+  }
+
+  async function submitProfile() {
+    var name = document.getElementById('fname').value.trim();
+    var phone = document.getElementById('fphone').value.trim();
+    var city = document.getElementById('fcity').value;
+    var bio = document.getElementById('fbio').value.trim();
+    var price = document.getElementById('fprice').value;
+    var priceUnit = document.getElementById('fpriceunit').value;
+
+    if (!name || !phone || !city || !bio || !price || !selectedCategory) {
+      alert('எல்லா fields-உம் fill பண்ணு!');
+      return;
+    }
+
+    var user = JSON.parse(localStorage.getItem('tamilwork_user') || '{}');
+
+    var btn = document.querySelector('.submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    var { data, error } = await sb.from('freelancers').insert([{
+      user_id: user.id || null,
+      name: name,
+      phone: phone,
+      city: city,
+      category: selectedCategory,
+      bio: bio,
+      price: price,
+      price_unit: priceUnit,
+      rating: 0
+    }]).select();
+
+    btn.disabled = false;
+    btn.textContent = 'Profile Submit பண்ணு ✅';
+
+    if (error) {
+      alert('Error saving profile: ' + error.message);
+      return;
+    }
+
+    // Success — localstorage update பண்ணு
+    if (user) {
+      user.profile_added = true;
+      localStorage.setItem('tamilwork_user', JSON.stringify(user));
+    }
+
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('successBox').style.display = 'block';
+    document.getElementById('successName').textContent = name + ', உன் Profile Ready! 🎉';
+  }
+</script>
+
+</body>
+</html>

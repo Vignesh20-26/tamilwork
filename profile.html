@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TamilWork - Freelancer Profile</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; }
+
+    .header {
+      background: #4F46E5; padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { color: white; font-size: 24px; font-weight: bold; }
+    .logo span { color: #A5F3FC; }
+    .back-btn {
+      background: white; color: #4F46E5; border: none;
+      padding: 8px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: bold; cursor: pointer;
+    }
+
+    .profile-top {
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      padding: 48px 32px; text-align: center; color: white;
+    }
+    .profile-avatar {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: white; display: flex; align-items: center;
+      justify-content: center; font-size: 48px;
+      margin: 0 auto 16px; border: 4px solid #A5F3FC;
+    }
+    .profile-name { font-size: 28px; font-weight: bold; margin-bottom: 6px; }
+    .profile-skill { font-size: 16px; opacity: 0.9; margin-bottom: 8px; }
+    .profile-city { font-size: 14px; opacity: 0.8; margin-bottom: 16px; }
+
+    .profile-body {
+      max-width: 700px; margin: 32px auto;
+      padding: 0 16px; display: flex;
+      flex-direction: column; gap: 20px;
+    }
+
+    .card {
+      background: white; border-radius: 16px;
+      padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .card h3 {
+      font-size: 18px; color: #1F2937;
+      margin-bottom: 16px; border-bottom: 2px solid #EEF2FF;
+      padding-bottom: 8px;
+    }
+    .card p { font-size: 14px; color: #4B5563; line-height: 1.8; }
+
+    .price-box {
+      background: #EEF2FF; border-radius: 12px;
+      padding: 16px; text-align: center;
+    }
+    .price-amount { font-size: 32px; font-weight: bold; color: #059669; }
+    .price-label { font-size: 13px; color: #6B7280; margin-top: 4px; }
+
+    .info-row {
+      display: flex; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #F3F4F6;
+      font-size: 14px;
+    }
+    .info-row:last-child { border: none; }
+    .info-label { color: #6B7280; }
+    .info-value { color: #1F2937; font-weight: bold; }
+
+    .big-hire-btn {
+      background: #4F46E5; color: white; border: none;
+      padding: 16px 48px; font-size: 18px; font-weight: bold;
+      border-radius: 12px; cursor: pointer; width: 100%;
+      margin-bottom: 12px;
+    }
+    .big-hire-btn:hover { background: #3730A3; }
+
+    .whatsapp-btn {
+      background: #25D366; color: white; border: none;
+      padding: 14px 48px; font-size: 16px; font-weight: bold;
+      border-radius: 12px; cursor: pointer; width: 100%;
+    }
+    .whatsapp-btn:hover { background: #1ebe57; }
+
+    .loading-screen {
+      text-align: center; padding: 80px 32px;
+      font-size: 18px; color: #6B7280;
+    }
+
+    .booking-form { display: flex; flex-direction: column; gap: 12px; }
+    .booking-input {
+      padding: 12px 16px; border: 2px solid #E5E7EB;
+      border-radius: 10px; font-size: 15px; outline: none;
+      font-family: Arial, sans-serif;
+    }
+    .booking-input:focus { border-color: #4F46E5; }
+    .booking-success {
+      background: #D1FAE5; color: #059669;
+      padding: 12px 16px; border-radius: 10px;
+      font-size: 14px; font-weight: bold;
+      display: none; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Tamil<span>Work</span></div>
+    <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-screen" id="loadingScreen">⏳ Loading profile...</div>
+
+  <!-- Profile Content -->
+  <div id="profileContent" style="display:none;">
+
+    <div class="profile-top">
+      <div class="profile-avatar" id="profileAvatar">👤</div>
+      <div class="profile-name" id="profileName">-</div>
+      <div class="profile-skill" id="profileSkill">-</div>
+      <div class="profile-city" id="profileCity">-</div>
+    </div>
+
+    <div class="profile-body">
+
+      <div class="card">
+        <h3>💰 Pricing</h3>
+        <div class="price-box">
+          <div class="price-amount" id="profilePrice">-</div>
+          <div class="price-label" id="profilePriceUnit">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>👤 என்னைப் பத்தி</h3>
+        <p id="profileBio">-</p>
+      </div>
+
+      <div class="card">
+        <h3>📋 Details</h3>
+        <div class="info-row">
+          <span class="info-label">City</span>
+          <span class="info-value" id="detailCity">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Category</span>
+          <span class="info-value" id="detailCategory">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Price</span>
+          <span class="info-value" id="detailPrice">-</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Book பண்ணு</h3>
+        <div class="booking-form">
+          <input class="booking-input" type="text" id="bookName" placeholder="உன் பேரு">
+          <input class="booking-input" type="tel" id="bookPhone" placeholder="உன் phone number">
+          <input class="booking-input" type="text" id="bookMessage" placeholder="என்ன வேலை வேணும்னு சொல்லு...">
+          <button class="big-hire-btn" onclick="submitBooking()">🎯 இப்போவே Book பண்ணு</button>
+          <div class="booking-success" id="bookingSuccess">✅ Booking confirm ஆச்சு! Freelancer உங்களை contact பண்ணுவாங்க.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💬 WhatsApp-ல பேசு</h3>
+        <button class="whatsapp-btn" id="whatsappBtn">💬 WhatsApp-ல contact பண்ணு</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="background:#1F2937;color:#9CA3AF;text-align:center;padding:24px;font-size:14px;">
+    © 2026 TamilWork — உன் ஊரின் Freelancer Platform 🌟
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://mxohkjmgeknuemmpfdmt.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14b2hram1nZWtudWVtbXBmZG10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3MTY5MTQsImV4cCI6MjA5MzI5MjkxNH0.aZHu1IReWb4PHBohlj87YsNp8YONt2GLLypQKTNtxqI';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    var categoryIcons = {
+      'Photography': '📸', 'Design': '🎨', 'Tutor': '📚',
+      'Coding': '💻', 'Plumber': '🔧', 'Music': '🎵',
+      'Driver': '🚗', 'Tailoring': '✂️'
+    };
+
+    var currentFreelancer = null;
+
+    window.onload = async function() {
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id') || localStorage.getItem('selectedFreelancerId');
+
+      if (!id) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      var { data, error } = await sb.from('freelancers').select('*').eq('id', id).single();
+
+      document.getElementById('loadingScreen').style.display = 'none';
+
+      if (error || !data) {
+        alert('Profile load ஆகல!');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      currentFreelancer = data;
+      var icon = categoryIcons[data.category] || '👤';
+      var catClean = data.category.replace(/[^\w\s]/gi, '').trim();
+
+      document.getElementById('profileAvatar').textContent = icon;
+      document.getElementById('profileName').textContent = data.name;
+      document.getElementById('profileSkill').textContent = catClean;
+      document.getElementById('profileCity').textContent = '📍 ' + data.city;
+      document.getElementById('profilePrice').textContent = '₹' + data.price;
+      document.getElementById('profilePriceUnit').textContent = data.price_unit + ' · நெகோஷியேட் பண்ணலாம்';
+      document.getElementById('profileBio').textContent = data.bio;
+      document.getElementById('detailCity').textContent = data.city;
+      document.getElementById('detailCategory').textContent = catClean;
+      document.getElementById('detailPrice').textContent = '₹' + data.price + ' ' + data.price_unit;
+
+      document.getElementById('whatsappBtn').onclick = function() {
+        var msg = 'Hi ' + data.name + ', TamilWork-ல உங்க profile பாத்தேன். ' + catClean + ' service-க்கு contact பண்றேன்!';
+        window.open('https://wa.me/91' + data.phone + '?text=' + encodeURIComponent(msg));
+      };
+
+      document.getElementById('profileContent').style.display = 'block';
+    }
+
+    async function submitBooking() {
+      var name = document.getElementById('bookName').value.trim();
+      var phone = document.getElementById('bookPhone').value.trim();
+      var message = document.getElementById('bookMessage').value.trim();
+
+      if (!name || !phone) {
+        alert('உன் பேரும் phone-உம் போடு!');
+        return;
+      }
+
+      var btn = document.querySelector('.big-hire-btn');
+      btn.disabled = true;
+      btn.textContent = 'Booking...';
+
+      var { error } = await sb.from('bookings').insert([{
+        freelancer_id: currentFreelancer.id,
+        client_name: name,
+        client_phone: phone,
+        message: message,
+        status: 'pending'
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = '🎯 இப்போவே Book பண்ணு';
+
+      if (error) {
+        alert('Error: ' + error.message);
+        return;
+      }
+
+      document.getElementById('bookingSuccess').style.display = 'block';
+      document.getElementById('bookName').value = '';
+      document.getElementById('bookPhone').value = '';
+      document.getElementById('bookMessage').value = '';
+    }
+  </script>
+
+</body>
+</html>

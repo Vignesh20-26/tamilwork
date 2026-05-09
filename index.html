@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TamilWork - தமிழ் Freelancer Marketplace</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background-color: #f5f5f5; }
+
+    .header {
+      background-color: #4F46E5; padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { color: white; font-size: 24px; font-weight: bold; }
+    .logo span { color: #A5F3FC; }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-btn {
+      background: white; color: #4F46E5; border: none;
+      padding: 8px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: bold; cursor: pointer;
+    }
+    .user-greeting {
+      color: white; font-size: 14px; display: none;
+    }
+    .logout-btn {
+      background: transparent; color: #A5F3FC;
+      border: 1px solid #A5F3FC; padding: 6px 14px;
+      border-radius: 8px; font-size: 13px; cursor: pointer;
+      display: none;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      padding: 80px 32px; text-align: center; color: white;
+    }
+    .hero h1 { font-size: 42px; margin-bottom: 16px; }
+    .hero p { font-size: 18px; margin-bottom: 32px; opacity: 0.9; }
+
+    .search-box {
+      display: flex; justify-content: center;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .search-box input {
+      padding: 14px 20px; font-size: 16px;
+      border: none; border-radius: 10px;
+      width: 320px; outline: none;
+    }
+    .search-box select {
+      padding: 14px 16px; font-size: 15px;
+      border: none; border-radius: 10px;
+      outline: none; cursor: pointer;
+    }
+    .search-btn {
+      background: #F59E0B; color: white; border: none;
+      padding: 14px 28px; font-size: 16px;
+      font-weight: bold; border-radius: 10px; cursor: pointer;
+    }
+
+    .categories {
+      padding: 48px 32px; text-align: center;
+    }
+    .categories h2 { font-size: 28px; margin-bottom: 8px; color: #1F2937; }
+    .categories p { color: #6B7280; margin-bottom: 32px; }
+    .cat-grid {
+      display: flex; justify-content: center;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .cat-card {
+      background: white; border: 2px solid #E5E7EB;
+      border-radius: 16px; padding: 24px 20px;
+      width: 130px; cursor: pointer; transition: all 0.2s;
+    }
+    .cat-card:hover {
+      border-color: #4F46E5; transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(79,70,229,0.15);
+    }
+    .cat-card.active { border-color: #4F46E5; background: #EEF2FF; }
+    .cat-icon { font-size: 36px; margin-bottom: 10px; }
+    .cat-name { font-size: 13px; font-weight: bold; color: #374151; }
+
+    .freelancers {
+      background: #EEF2FF; padding: 48px 32px; text-align: center;
+    }
+    .freelancers h2 { font-size: 28px; margin-bottom: 8px; color: #1F2937; }
+    .freelancers p { color: #6B7280; margin-bottom: 32px; }
+
+    .card-grid {
+  display: flex; justify-content: center;
+  gap: 20px; flex-wrap: wrap;
+}
+    .f-card {
+      background: white; border-radius: 16px;
+      padding: 24px; width: 220px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      transition: all 0.2s; cursor: pointer;
+    }
+    .f-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 12px;
+      background: #EEF2FF;
+    }
+    .f-name { font-size: 15px; font-weight: bold; color: #1F2937; }
+    .f-skill { font-size: 12px; color: #6B7280; margin: 4px 0; }
+    .f-city { font-size: 12px; color: #4F46E5; margin-bottom: 8px; }
+    .f-price { font-size: 13px; font-weight: bold; color: #059669; margin-bottom: 14px; }
+    .hire-btn {
+      background: #4F46E5; color: white; border: none;
+      padding: 8px 20px; border-radius: 8px;
+      font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .hire-btn:hover { background: #3730A3; }
+
+    .loading {
+      font-size: 16px; color: #6B7280;
+      padding: 40px; text-align: center; width: 100%;
+    }
+    .no-result {
+      font-size: 16px; color: #6B7280;
+      padding: 40px; text-align: center;
+      display: none; width: 100%;
+    }
+
+    .footer {
+      background: #1F2937; color: #9CA3AF;
+      text-align: center; padding: 24px; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Tamil<span>Work</span></div>
+    <div class="nav-right">
+      <span class="user-greeting" id="userGreeting"></span>
+      <button class="logout-btn" id="logoutBtn" onclick="logout()">Logout</button>
+      <button class="nav-btn" id="loginBtn" onclick="window.location.href='login.html'">Login / Register</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>உன் ஊரில் சரியான Freelancer கண்டுபிடி</h1>
+    <p>Trichy · Madurai · Salem — Tamil-first platform</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="என்ன service வேணும்?">
+      <select id="citySelect">
+        <option value="all">எல்லா cities</option>
+        <option value="Trichy">Trichy</option>
+        <option value="Madurai">Madurai</option>
+        <option value="Salem">Salem</option>
+        <option value="Coimbatore">Coimbatore</option>
+      </select>
+      <button class="search-btn" onclick="filterCards()">தேடு 🔍</button>
+    </div>
+  </div>
+
+  <div class="categories">
+    <h2>என்ன service வேணும்?</h2>
+    <p>Category click பண்ணி filter பண்ணு</p>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="filterByCategory('all', this)">
+        <div class="cat-icon">⭐</div>
+        <div class="cat-name">எல்லாரும்</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Photography', this)">
+        <div class="cat-icon">📸</div>
+        <div class="cat-name">Photography</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Design', this)">
+        <div class="cat-icon">🎨</div>
+        <div class="cat-name">Design</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Tutor', this)">
+        <div class="cat-icon">📚</div>
+        <div class="cat-name">Tutor</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Coding', this)">
+        <div class="cat-icon">💻</div>
+        <div class="cat-name">Coding</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Plumber', this)">
+        <div class="cat-icon">🔧</div>
+        <div class="cat-name">Plumber</div>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Music', this)">
+        <div class="cat-icon">🎵</div>
+        <div class="cat-name">Music</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="freelancers" id="freelancerSection">
+    <h2>Freelancers</h2>
+    <p id="resultText">எல்லா freelancers-உம் காட்டுகிறோம்</p>
+    <div class="card-grid" id="cardGrid">
+      <div class="loading">⏳ Loading freelancers...</div>
+    </div>
+    <div class="no-result" id="noResult">
+      😔 யாரும் கிடைக்கல — வேற service try பண்ணு!
+    </div>
+  </div>
+
+  <div class="footer">© 2026 TamilWork — உன் ஊரின் Freelancer Platform 🌟</div>
+
+  <script>
+    const SUPABASE_URL = 'https://mxohkjmgeknuemmpfdmt.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14b2hram1nZWtudWVtbXBmZG10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3MTY5MTQsImV4cCI6MjA5MzI5MjkxNH0.aZHu1IReWb4PHBohlj87YsNp8YONt2GLLypQKTNtxqI';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    var allFreelancers = [];
+    var activeCategory = 'all';
+
+    var categoryIcons = {
+      'Photography': '📸', 'Design': '🎨', 'Tutor': '📚',
+      'Coding': '💻', 'Plumber': '🔧', 'Music': '🎵',
+      'Driver': '🚗', 'Tailoring': '✂️'
+    };
+
+    // Page load
+    window.onload = async function() {
+      checkUser();
+      await loadFreelancers();
+    }
+
+    function checkUser() {
+      var user = JSON.parse(localStorage.getItem('tamilwork_user') || '{}');
+      if (user && user.name) {
+        document.getElementById('userGreeting').textContent = '👋 ' + user.name;
+        document.getElementById('userGreeting').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'block';
+        document.getElementById('loginBtn').style.display = 'none';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('tamilwork_user');
+      window.location.reload();
+    }
+
+    async function loadFreelancers() {
+      var { data, error } = await sb.from('freelancers').select('*').order('created_at', { ascending: false });
+
+      if (error) {
+        document.getElementById('cardGrid').innerHTML = '<div class="loading">❌ Load பண்ண முடியல. Refresh try பண்ணு.</div>';
+        return;
+      }
+
+      allFreelancers = data;
+      renderCards(allFreelancers);
+    }
+
+    function renderCards(freelancers) {
+  var grid = document.getElementById('cardGrid');
+  var noResult = document.getElementById('noResult');
+  var resultText = document.getElementById('resultText');
+
+  if (freelancers.length === 0) {
+  grid.innerHTML = '';
+  grid.style.display = 'none';
+  noResult.style.display = 'block';
+  resultText.textContent = 'யாரும் கிடைக்கல';
+  } else {
+    grid.style.display = 'flex';
+    noResult.style.display = 'none';
+    resultText.textContent = freelancers.length + ' freelancers கிடைச்சாங்க';
+    grid.innerHTML = freelancers.map(function(f) {
+      var icon = categoryIcons[f.category] || '👤';
+      var catClean = f.category.replace(/[^\w\s]/gi, '').trim();
+      return '<div class="f-card" onclick="openProfile(\'' + f.id + '\')">' +
+        '<div class="avatar">' + icon + '</div>' +
+        '<div class="f-name">' + f.name + '</div>' +
+        '<div class="f-skill">' + catClean + '</div>' +
+        '<div class="f-city">📍 ' + f.city + '</div>' +
+        '<div class="f-price">₹' + f.price + ' ' + f.price_unit + '</div>' +
+        '<button class="hire-btn">Profile பாரு →</button>' +
+      '</div>';
+    }).join('');
+  }
+}
+function filterWithoutScroll() {
+  var search = document.getElementById('searchInput').value.toLowerCase().trim();
+  var city = document.getElementById('citySelect').value;
+
+  var filtered = allFreelancers.filter(function(f) {
+    var catMatch = activeCategory === 'all' ||
+      f.category.toLowerCase().includes(activeCategory.toLowerCase());
+    var searchMatch = search === '' ||
+      f.name.toLowerCase().includes(search) ||
+      f.category.toLowerCase().includes(search) ||
+      f.city.toLowerCase().includes(search) ||
+      f.bio.toLowerCase().includes(search);
+    var cityMatch = city === 'all' || f.city === city;
+    return catMatch && searchMatch && cityMatch;
+  });
+
+  renderCards(filtered);
+  // scroll இல்லை!
+}
+
+    function filterCards() {
+  var search = document.getElementById('searchInput').value.toLowerCase().trim();
+  var city = document.getElementById('citySelect').value;
+
+  var filtered = allFreelancers.filter(function(f) {
+    var catMatch = activeCategory === 'all' ||
+      f.category.toLowerCase().includes(activeCategory.toLowerCase());
+    var searchMatch = search === '' ||
+      f.name.toLowerCase().includes(search) ||
+      f.category.toLowerCase().includes(search) ||
+      f.city.toLowerCase().includes(search) ||
+      f.bio.toLowerCase().includes(search);
+    var cityMatch = city === 'all' || f.city === city;
+    return catMatch && searchMatch && cityMatch;
+  });
+
+  renderCards(filtered);
+
+  document.getElementById('freelancerSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+   function filterByCategory(cat, el) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterCards();
+}
+    // Type பண்ணும்போது scroll இல்லாம filter மட்டும்
+document.getElementById('searchInput').addEventListener('keyup', function() {
+  filterWithoutScroll();
+});
+
+document.getElementById('citySelect').addEventListener('change', function() {
+  filterWithoutScroll();
+});
+    function openProfile(id) {
+  localStorage.setItem('selectedFreelancerId', id);
+  window.location.href = 'profile.html';
+}
+  </script>
+
+</body>
+</html>

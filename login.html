@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TamilWork - Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; min-height: 100vh; display: flex; flex-direction: column; }
+    .header { background: #4F46E5; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { color: white; font-size: 24px; font-weight: bold; }
+    .logo span { color: #A5F3FC; }
+    .back-btn { background: white; color: #4F46E5; border: none; padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+    .login-box { background: white; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 420px; box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+    .login-title { font-size: 24px; font-weight: bold; color: #1F2937; text-align: center; margin-bottom: 6px; }
+    .login-sub { font-size: 14px; color: #6B7280; text-align: center; margin-bottom: 28px; }
+    .tabs { display: flex; background: #F3F4F6; border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; color: #6B7280; transition: all 0.2s; }
+    .tab-btn.active { background: white; color: #4F46E5; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 13px; font-weight: bold; color: #374151; margin-bottom: 6px; }
+    .form-input { width: 100%; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 10px; font-size: 15px; outline: none; transition: border-color 0.2s; }
+    .form-input:focus { border-color: #4F46E5; }
+    .role-select { display: flex; gap: 10px; margin-bottom: 18px; }
+    .role-btn { flex: 1; padding: 12px; border: 2px solid #E5E7EB; border-radius: 10px; background: white; font-size: 14px; cursor: pointer; text-align: center; transition: all 0.2s; }
+    .role-btn.selected { border-color: #4F46E5; background: #EEF2FF; color: #4F46E5; font-weight: bold; }
+    .role-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+    .submit-btn { width: 100%; padding: 14px; background: #4F46E5; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 16px; }
+    .submit-btn:hover { background: #3730A3; }
+    .submit-btn:disabled { background: #9CA3AF; cursor: not-allowed; }
+    .error-msg { background: #FEE2E2; color: #DC2626; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .success-msg { background: #D1FAE5; color: #059669; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .switch-text { text-align: center; font-size: 13px; color: #6B7280; margin-top: 20px; }
+    .switch-link { color: #4F46E5; font-weight: bold; cursor: pointer; text-decoration: underline; }
+    .footer { background: #1F2937; color: #9CA3AF; text-align: center; padding: 24px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Tamil<span>Work</span></div>
+    <button class="back-btn" onclick="window.location.href='index.html'">← Home</button>
+  </div>
+
+  <div class="main">
+    <div class="login-box">
+      <div class="login-title">👋 வணக்கம்!</div>
+      <div class="login-sub">TamilWork-ல உன் account உருவாக்கு</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" id="registerTab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="errorMsg" class="error-msg"></div>
+      <div id="successMsg" class="success-msg"></div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label class="form-label">📱 Phone Number</label>
+          <input class="form-input" type="text" id="loginPhone" placeholder="உன் 10 digit number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🔒 Password</label>
+          <input class="form-input" type="password" id="loginPassword" placeholder="உன் password">
+        </div>
+        <button class="submit-btn" id="loginBtn" onclick="doLogin()">Login பண்ணு →</button>
+        <div class="switch-text">
+          Account இல்லையா? <span class="switch-link" onclick="switchTab('register')">Register பண்ணு</span>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">நான் யாரு?</label>
+          <div class="role-select">
+            <div class="role-btn selected" id="roleFreelancer" onclick="selectRole('freelancer')">
+              <span class="role-icon">💼</span>
+              Freelancer<br><small style="color:#6B7280;font-weight:normal;">வேலை தர்றேன்</small>
+            </div>
+            <div class="role-btn" id="roleClient" onclick="selectRole('client')">
+              <span class="role-icon">🏢</span>
+              Client<br><small style="color:#6B7280;font-weight:normal;">வேலை வாங்குறேன்</small>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">👤 உன் பேரு</label>
+          <input class="form-input" type="text" id="regName" placeholder="உன் full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">📱 Phone Number</label>
+          <input class="form-input" type="tel" id="regPhone" placeholder="10 digit number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🔒 Password</label>
+          <input class="form-input" type="password" id="regPassword" placeholder="Strong password">
+        </div>
+        <button class="submit-btn" id="registerBtn" onclick="doRegister()">Account உருவாக்கு →</button>
+        <div class="switch-text">
+          Already account இருக்கா? <span class="switch-link" onclick="switchTab('login')">Login பண்ணு</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© 2026 TamilWork — உன் ஊரின் Freelancer Platform 🌟</div>
+
+  <script>
+    const SUPABASE_URL = 'https://mxohkjmgeknuemmpfdmt.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14b2hram1nZWtudWVtbXBmZG10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3MTY5MTQsImV4cCI6MjA5MzI5MjkxNH0.aZHu1IReWb4PHBohlj87YsNp8YONt2GLLypQKTNtxqI';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    var selectedRole = 'freelancer';
+
+    function switchTab(tab) {
+      document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+      document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+      document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+      hideMessages();
+    }
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById('roleFreelancer').classList.toggle('selected', role === 'freelancer');
+      document.getElementById('roleClient').classList.toggle('selected', role === 'client');
+    }
+
+    function showError(msg) {
+      var el = document.getElementById('errorMsg');
+      el.textContent = msg; el.style.display = 'block';
+      document.getElementById('successMsg').style.display = 'none';
+    }
+
+    function showSuccess(msg) {
+      var el = document.getElementById('successMsg');
+      el.textContent = msg; el.style.display = 'block';
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+
+    function hideMessages() {
+      document.getElementById('errorMsg').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'none';
+    }
+
+    async function doRegister() {
+      var name = document.getElementById('regName').value.trim();
+      var phone = document.getElementById('regPhone').value.trim();
+      var password = document.getElementById('regPassword').value;
+
+      if (!name || !phone || !password) { showError('எல்லா fields-உம் fill பண்ணு!'); return; }
+      if (phone.length !== 10) { showError('சரியான 10 digit phone number போடு!'); return; }
+      if (password.length < 6) { showError('Password minimum 6 characters வேணும்!'); return; }
+
+      var btn = document.getElementById('registerBtn');
+      btn.disabled = true; btn.textContent = 'Creating...';
+
+      var { data, error } = await sb.from('users').insert([{
+        name: name, phone: phone,
+        password: password, role: selectedRole
+      }]).select();
+
+      btn.disabled = false; btn.textContent = 'Account உருவாக்கு →';
+
+      if (error) {
+       if (error.code === '23505') {
+  // Already registered — check பண்ணி add-profile-க்கு அனுப்பு
+  var { data: existingUser } = await sb.from('users')
+    .select('*')
+    .eq('phone', document.getElementById('regPhone').value.trim())
+    .single();
+  if (existingUser) {
+    localStorage.setItem('tamilwork_user', JSON.stringify(existingUser));
+    if (existingUser.role === 'freelancer') {
+      window.location.href = 'add-profile.html';
+    } else {
+      window.location.href = 'index.html';
+    }
+  }
+}
+        else { showError('Error: ' + error.message); }
+        return;
+      }
+
+      localStorage.setItem('tamilwork_user', JSON.stringify(data[0]));
+      showSuccess('Account ready! 🎉 Redirecting...');
+
+      setTimeout(() => {
+        if (selectedRole === 'freelancer') {
+          window.location.href = 'add-profile.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      }, 1500);
+    }
+
+    async function doLogin() {
+      var phone = document.getElementById('loginPhone').value.trim();
+      var password = document.getElementById('loginPassword').value;
+
+      if (!phone || !password) { showError('எல்லா fields-உம் fill பண்ணு!'); return; }
+
+      var btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.textContent = 'Checking...';
+
+      var { data, error } = await sb.from('users')
+        .select('*')
+        .eq('phone', phone)
+        .eq('password', password)
+        .single();
+
+      btn.disabled = false; btn.textContent = 'Login பண்ணு →';
+
+      if (error || !data) { showError('Phone number அல்லது password தப்பு!'); return; }
+
+      localStorage.setItem('tamilwork_user', JSON.stringify(data));
+      showSuccess('Welcome back, ' + data.name + '! 👋');
+
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    }
+  </script>
+
+</body>
+</html>
